@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // A Betűkovács HTML-ből átköltöztetett motor: tömörített régi kód, nem lintejük.
+    "lib/engine.js",
   ]),
 ]);
 
