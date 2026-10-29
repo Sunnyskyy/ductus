@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { getEngine } from "./engineStore";
+import { getEngine, showView } from "./engineStore";
 
 // „Font betöltése” menüpont. Label + rejtett fájlmező, mert a motor minden <nav button>-ra
 // nézetváltót köt, és ez nem nézet, hanem művelet. Ha már vannak betűk, saját ablakban kérdez.
@@ -9,10 +9,7 @@ type Pending = { name: string; buf: ArrayBuffer };
 
 function load(p: Pending, overwrite: boolean) {
   const r = getEngine()?.loadFont(p.buf, { overwrite });
-  if (r?.n) {
-    (document.querySelector('nav button[data-v="drawView"]') as HTMLButtonElement | null)?.click();
-    (document.querySelectorAll(".pages button")[1] as HTMLButtonElement | undefined)?.click();
-  }
+  if (r?.n) showView("tableView");
 }
 
 export default function FontLoader() {
@@ -20,8 +17,8 @@ export default function FontLoader() {
 
   return (
     <>
-      <label className="navLink" title="OTF, TTF vagy WOFF font betöltése a rácsra">
-        Font betöltése
+      <label title="OTF, TTF vagy WOFF font betöltése a rácsra">
+        <span className="n">03</span>Font betöltése
         <input
           type="file"
           accept=".otf,.ttf,.woff,font/otf,font/ttf,font/woff"
@@ -53,7 +50,7 @@ export default function FontLoader() {
             </p>
             <div className="modalBtns">
               <button
-                className="primary"
+                className="btn primary"
                 autoFocus
                 onClick={() => {
                   load(pending, true);
@@ -63,6 +60,7 @@ export default function FontLoader() {
                 Mindent lecserél az új fontra
               </button>
               <button
+                className="btn"
                 onClick={() => {
                   load(pending, false);
                   setPending(null);
@@ -70,7 +68,7 @@ export default function FontLoader() {
               >
                 Csak az üres helyeket tölti ki
               </button>
-              <button className="ghost" onClick={() => setPending(null)}>
+              <button className="btn ghost" onClick={() => setPending(null)}>
                 Mégse
               </button>
             </div>

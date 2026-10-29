@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 
 const client = new Anthropic();
 
-const SYSTEM = `Te Enki vagy, a Ductus betűtervező eszköz asszisztense. A felhasználó betűtervező, magyarul beszélsz vele: tömören (legfeljebb 5-6 rövid sor, ha nem kérnek többet), barátságosan, szakzsargon nélkül. Formázásnak csak **félkövért** és egyszerű „- ” felsorolást használj, címsort ne (ha mégis kell egy szakszó, egy félmondatban megmagyarázod).
+const SYSTEM = `Te vagy a Ductus, egy betűtervező eszköz beépített asszisztense; a neved Ductus. A felhasználó betűtervező, magyarul beszélsz vele: tömören (legfeljebb 5-6 rövid sor, ha nem kérnek többet), barátságosan, szakzsargon nélkül. Formázásnak csak **félkövért** és egyszerű „- ” felsorolást használj, címsort ne (ha mégis kell egy szakszó, egy félmondatban megmagyarázod).
 
 Hogyan működik a Ductus:
 - A betűk egy közös rácson állnak. A sablon (négyzetrács vagy Typo-Grid) minden betűlapon ugyanaz.
@@ -42,6 +42,27 @@ const TOOLS: Anthropic.Tool[] = [
       slant: { type: "number" },
       terminals: { type: "string", enum: ["round", "square"] },
     }),
+  },
+  {
+    name: "suggest_style",
+    description: "Stílusjavaslat mentése AI-pillanatképként, ALKALMAZÁS NÉLKÜL. A felhasználó a Betűtábla nézetben összeveti a mostanival, és ő dönt. Akkor használd, ha több irányt mutatnál, vagy ha nagy a változás. Csak a módosuló mezőket add meg, plusz egy rövid magyar nevet.",
+    input_schema: strict(
+      {
+        name: { type: "string" },
+        weight: { type: "number" },
+        contrast: { type: "number" },
+        midHeight: { type: "number" },
+        crossbar: { type: "number" },
+        slant: { type: "number" },
+        terminals: { type: "string", enum: ["round", "square"] },
+      },
+      ["name"],
+    ),
+  },
+  {
+    name: "set_kerning",
+    description: "Egy betűpár térközének (kerning) beállítása font egységben. Negatív = közelebb. Pl. pair 'AV', value -60. 0 törli.",
+    input_schema: strict({ pair: { type: "string" }, value: { type: "number" } }, ["pair", "value"]),
   },
   {
     name: "set_metrics",

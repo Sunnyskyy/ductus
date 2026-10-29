@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Ductus — MŌRE",
-  description: "Rácsra épülő betűtervező, Enkivel.",
+  description: "Rácsra épülő betűtervező, beépített AI-asszisztenssel.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
