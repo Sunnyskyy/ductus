@@ -1,7 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { NextResponse } from "next/server";
+import { clientFor, needKey } from "@/lib/serverKey";
 
-const client = new Anthropic();
 
 const SYSTEM = `Te vagy a Ductus, egy betűtervező eszköz beépített asszisztense; a neved Ductus. A felhasználó betűtervező, magyarul beszélsz vele: tömören (legfeljebb 5-6 rövid sor, ha nem kérnek többet), barátságosan, szakzsargon nélkül. Formázásnak csak **félkövért** és egyszerű „- ” felsorolást használj, címsort ne (ha mégis kell egy szakszó, egy félmondatban megmagyarázod).
 
@@ -111,9 +111,8 @@ export async function POST(req: Request) {
   if (!Array.isArray(messages) || !messages.length) {
     return NextResponse.json({ error: "Üres üzenet." }, { status: 400 });
   }
-  if (!process.env.ANTHROPIC_API_KEY) {
-    return NextResponse.json({ error: "A szerveren nincs beállítva ANTHROPIC_API_KEY (.env.local)." }, { status: 500 });
-  }
+  const client = clientFor(req);
+  if (client instanceof NextResponse) return client;
   try {
     const response = await client.beta.messages.create({
       model: "claude-opus-5-5",
@@ -131,7 +130,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ content: response.content, stop_reason: response.stop_reason });
   } catch (e) {
     if (e instanceof Anthropic.AuthenticationError) {
-      return NextResponse.json({ error: "Nincs beállítva érvényes ANTHROPIC_API_KEY a szerveren." }, { status: 500 });
+      return needKey("Ezt a kulcsot a Claude nem fogadta el. Ellenőrizd, vagy adj meg másikat.");
     }
     if (e instanceof Anthropic.RateLimitError) {
       return NextResponse.json({ error: "Túl sok kérés, próbáld újra pár másodperc múlva." }, { status: 429 });

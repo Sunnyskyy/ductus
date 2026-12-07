@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type Anthropic from "@anthropic-ai/sdk";
 import { getEngine, type EngineApi, type EngineState, type Snapshot, type StyleParams } from "./engineStore";
 import { Icon } from "./ui";
+import { getUserKey, keyHeaders, setUserKey } from "@/lib/userKey";
 
 // Az asszisztens (Ductus) két helyen él: a DUCTUS fülön az előzmény, az inspektor alján a parancssor. Közös állapot itt.
 type Diff = { label: string; from: string; to: string }[];
@@ -157,8 +158,9 @@ export async function sendToEnki(text: string, atts: Att[] = []) {
 
   try {
     for (let i = 0; i < 8; i++) {
-      const r = await fetch("/api/enki", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: history }) });
+      const r = await fetch("/api/enki", { method: "POST", headers: { "Content-Type": "application/json", ...keyHeaders() }, body: JSON.stringify({ messages: history }) });
       const data = await r.json();
+      if (data.needKey) window.dispatchEvent(new Event("ductus:needkey"));
       if (!r.ok) throw new Error(data.error || `HTTP ${r.status}`);
       const blocks = data.content as Anthropic.ContentBlock[];
       history.push({ role: "assistant", content: blocks as Anthropic.ContentBlockParam[] });
@@ -175,7 +177,7 @@ export async function sendToEnki(text: string, atts: Att[] = []) {
       history.push({ role: "user", content: results });
     }
   } catch (err) {
-    setItems((it) => [...it, { kind: "err", text: `Nem értem el a Ductust: ${(err as Error).message}` }]);
+    setItems((it) => [...it, { kind: "err", text: (err as Error).message }]);
     history.length = startLen; // a félbemaradt kör ne maradjon a történetben
   }
   const diff = diffOf(before, e.state());
@@ -261,12 +263,47 @@ export function EnkiCommand() {
     sendToEnki(t, a);
   };
 
+  const [keyOpen, setKeyOpen] = useState(false);
+  const [hasKey, setHasKey] = useState(false);
+  const [keyDraft, setKeyDraft] = useState("");
+  useEffect(() => {
+    const sync = () => setHasKey(!!getUserKey());
+    const open = () => setKeyOpen(true);
+    sync();
+    window.addEventListener("ductus:key", sync);
+    window.addEventListener("ductus:needkey", open);
+    return () => { window.removeEventListener("ductus:key", sync); window.removeEventListener("ductus:needkey", open); };
+  }, []);
+  const saveKey = () => { if (keyDraft.trim()) { setUserKey(keyDraft); setKeyDraft(""); setKeyOpen(false); } };
+
   return (
     <div
       className="enkiCmd"
       onDragOver={(e) => { if (e.dataTransfer.types.includes("Files")) e.preventDefault(); }}
       onDrop={(e) => { e.preventDefault(); addFiles(e.dataTransfer.files); }}
     >
+      {keyOpen && (
+        <div className="keyBar">
+          <p>
+            Az asszisztens a <b>saját Anthropic API-kulcsoddal</b> működik. A kulcs csak ebben a böngészőben marad, a Ductus nem tárolja.{" "}
+            <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noreferrer">Kulcs létrehozása ↗</a>
+          </p>
+          <div className="keyRow">
+            <input
+              type="password"
+              autoComplete="off"
+              spellCheck={false}
+              placeholder={hasKey ? "•••• kulcs elmentve" : "sk-ant-…"}
+              value={keyDraft}
+              onChange={(e) => setKeyDraft(e.target.value)}
+              onKeyDown={(e) => { if (e.key === "Enter") saveKey(); }}
+            />
+            <button onClick={saveKey} disabled={!keyDraft.trim()}>Mentés</button>
+            {hasKey && <button onClick={() => { setUserKey(""); setKeyOpen(false); }}>Törlés</button>}
+            <button aria-label="Bezárás" onClick={() => setKeyOpen(false)}>×</button>
+          </div>
+        </div>
+      )}
       <div className="chips">
         {SUGGESTIONS.map((s) => <button key={s} onClick={() => send(s)} disabled={isBusy}>{s}</button>)}
       </div>
@@ -294,6 +331,7 @@ export function EnkiCommand() {
         />
         <button className="clip" title="Kép csatolása" aria-label="Kép csatolása" onClick={() => fileIn.current?.click()}>{Icon.clip}</button>
         <input ref={fileIn} type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden onChange={(e) => { if (e.target.files) addFiles(e.target.files); e.target.value = ""; }} />
+        <button className={`keyBtn${hasKey ? " on" : ""}`} title={hasKey ? "API-kulcs elmentve" : "Saját API-kulcs"} aria-label="Saját API-kulcs" onClick={() => setKeyOpen((o) => !o)}>⚿</button>
         <span className="kbd">⌘K</span>
         <button className="go" aria-label="Küldés" disabled={isBusy || (!draft.trim() && !atts.length)} onClick={() => send(draft)}>{Icon.send}</button>
       </div>

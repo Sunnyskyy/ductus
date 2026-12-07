@@ -210,6 +210,15 @@ main{height:calc(100% - 56px)}
 .pill textarea::placeholder{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pill textarea{flex:1;border:0;background:none;resize:none;outline:none;font-size:12px;line-height:1.4;max-height:120px;padding:6px 0}
 .pill .kbd{flex:0 0 auto}
+.pill .keyBtn{flex:0 0 auto;width:24px;height:24px;border:0;background:none;color:var(--ink-2);font-size:13px;cursor:pointer}
+.pill .keyBtn.on{color:var(--ink)}
+.keyBar{margin:0 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--sheet);font-size:11px;line-height:1.45;color:var(--ink-2)}
+.keyBar p{margin:0 0 8px}
+.keyBar a{color:var(--ink)}
+.keyRow{display:flex;gap:6px}
+.keyRow input{flex:1;min-width:0;border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:11px;background:var(--paper);color:var(--ink)}
+.keyRow button{border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:11px;background:none;color:var(--ink);cursor:pointer}
+.keyRow button:disabled{opacity:.4}
 .pill .go{width:30px;height:30px;border-radius:50%;background:var(--inv-bg);color:var(--inv-fg);display:grid;place-items:center;flex:0 0 auto}
 .pill .go[disabled]{opacity:.35}
 .pill .clip{width:26px;height:26px;display:grid;place-items:center;color:var(--muted)}
