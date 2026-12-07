@@ -1,0 +1,6 @@
+.env*
+!.env.example
+brag-output
+.next
+node_modules
+.claude
