@@ -42,3 +42,4 @@ next-env.d.ts
 
 # brag launch video output
 /brag-output/
+!.env.example

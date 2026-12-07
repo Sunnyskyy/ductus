@@ -1,36 +1,33 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Ductus
 
-## Getting Started
+A grid-based font maker in the browser. Draw each letter on a typographic grid, tune the style with measured parameters (stroke, contrast, width), and export a working font.
 
-First, run the development server:
+*Ductus* is the calligraphy term for the path and order of a letter's strokes.
+
+## What it does
+
+- **Draw on the grid:** square and typographic grids with guide lines (accent band, cap height, x-height, baseline, descender).
+- **Four modes:** draw, compare, spacing and test, and a glyph table with style snapshots.
+- **Spacing:** sidebearings, kerning with suggestions, test sets, coverage and export checks.
+- **Accents:** Hungarian and French accents are built from the base letters (ő ű from two acute marks, cedilla, « », Œ, Æ).
+- **Export:** OTF (with its own GPOS kerning writer), SVG, layered PSD for Procreate, PNG, and the project file.
+- **Import:** load an existing OTF, TTF or WOFF font as a starting point.
+- **Assistant:** an optional Claude-powered assistant adjusts the style parameters for you. It never free-draws: every letter stays a skeleton on the grid.
+
+## Run it locally
 
 ```bash
+npm install
+cp .env.example .env.local   # add your ANTHROPIC_API_KEY for the assistant
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open http://localhost:3000. Everything except the assistant works without an API key. Your work is saved in the browser (IndexedDB).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Stack
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Next.js, React, [opentype.js](https://github.com/opentypejs/opentype.js). Bundled UI fonts (IBM Plex Mono, Instrument Serif, Syne) are under the SIL Open Font License; see `public/fonts/`.
 
-## Learn More
+## License
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+MIT, see [LICENSE](LICENSE).
